@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUESS MY FAVORITE SUBJECT! - Ultra Detective 4-Team Challenge</title>
+<style>
+  :root {
+    --bg-main: #0f172a;
+    --panel-bg: #1e293b;
+    --card-surface: #ffffff;
+    --text-dark: #0f172a;
+    --text-light: #f8fafc;
+
+    /* 4 Team Colors */
+    --red-main: #ef4444;
+    --blue-main: #3b82f6;
+    --yellow-main: #eab308;
+    --green-main: #22c55e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: 'Segoe UI', 'Rounded Mplus 1c', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+    color: var(--text-light);
+    min-height: 100vh;
+    width: 100vw;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Game Show Stage Lights Background */
+  .stage-lights {
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(circle at 15% 10%, rgba(239, 68, 68, 0.16) 0%, transparent 35%),
+      radial-gradient(circle at 85% 10%, rgba(59, 130, 246, 0.16) 0%, transparent 35%),
+      radial-gradient(circle at 15% 90%, rgba(234, 179, 8, 0.14) 0%, transparent 35%),
+      radial-gradient(circle at 85% 90%, rgba(34, 197, 94, 0.14) 0%, transparent 35%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Main Container */
+  #game-container {
+    position: relative;
+    z-index: 2;
+    width: 97%;
+    max-width: 1440px;
+    min-height: 94vh;
+    background: rgba(30, 41, 59, 0.92);
+    border: 4px solid #334155;
+    border-radius: 28px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 16px 24px;
+    animation: fadeIn 0.3s ease-out;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* ================= START SCREEN ================= */
+  #start-screen {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+  }
+
+  .show-badge {
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 1.15rem;
+    padding: 8px 26px;
+    border-radius: 999px;
+    letter-spacing: 2px;
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+  }
+
+  .game-main-title {
+    font-size: clamp(2.5rem, 5vw, 4.4rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    background: linear-gradient(180deg, #ffffff 20%, #fde047 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+    line-height: 1.1;
+  }
+
+  .game-subtitle {
+    font-size: clamp(1.1rem, 2vw, 1.7rem);
+    font-weight: 800;
+    color: #38bdf8;
+    letter-spacing: 2px;
+  }
+
+  .difficulty-roadmap {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 4px 0;
+  }
+  .road-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border: 2px solid;
+  }
+  .road-easy { background: rgba(34, 197, 94, 0.15); border-color: #22c55e; color: #86efac; }
+  .road-med  { background: rgba(234, 179, 8, 0.15); border-color: #eab308; color: #fde047; }
+  .road-hard { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #fca5a5; }
+  .road-master { background: rgba(168, 85, 247, 0.2); border-color: #c084fc; color: #e9d5ff; }
+
+  .preview-strip {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 4px 0;
+    flex-wrap: wrap;
+  }
+
+  .preview-card {
+    width: 145px;
+    height: 155px;
+    background: linear-gradient(180deg, #e0f2fe 0%, #fefce8 100%);
+    border-radius: 22px;
+    border: 4px solid #64748b;
+    padding: 6px;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .setup-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(15, 23, 42, 0.8);
+    padding: 12px 24px;
+    border-radius: 18px;
+    border: 2px solid #334155;
+    font-size: 1.1rem;
+    font-weight: 700;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .setup-bar select {
+    background: #1e293b;
+    color: #fde047;
+    border: 2px solid #475569;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-start-show {
+    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    color: #ffffff;
+    font-size: 2.05rem;
+    font-weight: 900;
+    padding: 16px 52px;
+    border: 4px solid #86efac;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 10px 0 #14532d, 0 20px 35px rgba(34, 197, 94, 0.4);
+    transition: transform 0.12s, box-shadow 0.12s;
+    letter-spacing: 1.5px;
+  }
+  .btn-start-show:hover { transform: translateY(-3px); }
+  .btn-start-show:active { transform: translateY(6px); box-shadow: 0 4px 0 #14532d; }
+
+  /* ================= TOP TEACHER CONTROL BAR ================= */
+  .teacher-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #334155;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .bar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bar-title {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #fde047;
+  }
+
+  .q-badge {
+    background: #0f172a;
+    border: 2px solid #38bdf8;
+    color: #38bdf8;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+
+  /* Difficulty Level Pill */
+  .diff-badge {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    border: 2px solid;
+    transition: all 0.3s;
+  }
+  .diff-badge.easy {
+    background: #052e16;
+    border-color: #22c55e;
+    color: #86efac;
+  }
+  .diff-badge.medium {
+    background: #422006;
+    border-color: #eab308;
+    color: #fde047;
+  }
+  .diff-badge.hard {
+    background: #450a0a;
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+  .diff-badge.master {
+    background: #3b0764;
+    border-color: #c084fc;
+    color: #f3e8ff;
+    box-shadow: 0 0 14px rgba(192, 132, 252, 0.55);
+  }
+
+  .bar-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .t-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 15px;
+    font-size: 0.98rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.1s, filter 0.15s;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  }
+  .t-btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-2px); }
+  .t-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+  .t-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .t-btn-timer { background: #0284c7; }
+  .t-btn-reveal { background: #16a34a; font-size: 1.05rem; padding: 10px 18px; }
+  .t-btn-next { background: #d97706; }
+  .t-btn-sound { background: #475569; }
+  .t-btn-reset { background: #dc2626; }
+
+  /* ================= MIDDLE STAGE: CHARACTER + OPTIONS ================= */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    flex: 1;
+    margin-bottom: 14px;
+    min-height: 360px;
+  }
+
+  /* Left: Character Card */
+  .character-box {
+    position: relative;
+    background: linear-gradient(180deg, #e0f2fe 0%, #fefce8 100%);
+    border-radius: 24px;
+    border: 5px solid #94a3b8;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 10px;
+  }
+
+  .clue-level-tag {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 999px;
+    z-index: 5;
+  }
+
+  #character-render {
+    width: 100%;
+    height: 100%;
+    max-height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: popCharacter 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes popCharacter {
+    0% { opacity: 0; transform: scale(0.84) translateY(15px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* Heart Pop Overlay on Reveal */
+  .reveal-heart-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    text-align: center;
+    padding: 16px;
+  }
+  .reveal-heart-overlay.active {
+    display: flex;
+    animation: fadeIn 0.25s ease-out;
+  }
+
+  .heart-pop-icon {
+    font-size: 7rem;
+    line-height: 1;
+    filter: drop-shadow(0 0 25px rgba(244, 63, 94, 0.8));
+    animation: heartBeatPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes heartBeatPop {
+    0% { transform: scale(0.1) rotate(-15deg); opacity: 0; }
+    60% { transform: scale(1.25) rotate(6deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .sparkle-item {
+    position: absolute;
+    font-size: 2.6rem;
+    animation: sparkleFly 1s ease-out forwards;
+  }
+
+  @keyframes sparkleFly {
+    0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; }
+  }
+
+  .revealed-answer-banner {
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    color: #ffffff;
+    font-size: 2.05rem;
+    font-weight: 900;
+    padding: 10px 28px;
+    border-radius: 999px;
+    border: 4px solid #bbf7d0;
+    margin-top: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  }
+
+  .clue-explanation-pill {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #0f172a;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 8px 20px;
+    border-radius: 14px;
+    border: 3px solid #fde047;
+    max-width: 92%;
+    line-height: 1.35;
+  }
+
+  /* Right: Timer + Status + A/B/C/D Choices */
+  .choices-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .status-timer-bar {
+    background: #0f172a;
+    border: 3px solid #334155;
+    border-radius: 20px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .status-message {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.5px;
+  }
+  .status-message.urgent {
+    color: #f87171;
+    animation: pulseText 0.5s infinite alternate;
+  }
+
+  @keyframes pulseText {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+  }
+
+  .countdown-circle {
+    min-width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 5px solid #38bdf8;
+    color: #ffffff;
+    font-size: 2.3rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    transition: all 0.2s;
+  }
+  .countdown-circle.warning {
+    border-color: #ef4444;
+    background: #7f1d1d;
+    color: #fef08a;
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.7);
+    transform: scale(1.08);
+  }
+
+  .abcd-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    flex: 1;
+  }
+
+  .abcd-card {
+    background: #ffffff;
+    color: var(--text-dark);
+    border-radius: 20px;
+    border: 4px solid #cbd5e1;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 8px 0 #94a3b8;
+    transition: all 0.25s;
+  }
+
+  .abcd-letter {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: #1e293b;
+    color: #fde047;
+    font-size: 2rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .abcd-subject {
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+
+  .abcd-card.is-correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 5px #fde047, 0 10px 25px rgba(34, 197, 94, 0.5);
+    transform: scale(1.04);
+  }
+  .abcd-card.is-correct .abcd-letter {
+    background: #16a34a;
+    color: #ffffff;
+  }
+
+  .abcd-card.is-wrong {
+    opacity: 0.45;
+  }
+
+  /* ================= BOTTOM: 4 SIMULTANEOUS TEAM PANELS ================= */
+  .teams-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .team-panel {
+    border-radius: 22px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 4px solid transparent;
+    position: relative;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+
+  .team-panel[data-team="0"] { background: #450a0a; border-color: var(--red-main); }
+  .team-panel[data-team="1"] { background: #172554; border-color: var(--blue-main); }
+  .team-panel[data-team="2"] { background: #422006; border-color: var(--yellow-main); }
+  .team-panel[data-team="3"] { background: #052e16; border-color: var(--green-main); }
+
+  .team-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .team-title {
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+  }
+  .team-panel[data-team="0"] .team-title { color: #fca5a5; }
+  .team-panel[data-team="1"] .team-title { color: #93c5fd; }
+  .team-panel[data-team="2"] .team-title { color: #fde047; }
+  .team-panel[data-team="3"] .team-title { color: #86efac; }
+
+  .team-score-badge {
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 1.9rem;
+    font-weight: 900;
+    min-width: 54px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .team-score-badge.score-bump {
+    transform: scale(1.35);
+    background: #fde047;
+  }
+
+  .team-choice-btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .pick-btn {
+    padding: 12px 4px;
+    font-size: 1.45rem;
+    font-weight: 900;
+    border-radius: 14px;
+    border: 3px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 42, 0.75);
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .pick-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
+  .pick-btn.selected {
+    background: #fde047;
+    color: #0f172a;
+    border-color: #ffffff;
+    box-shadow: 0 0 14px rgba(253, 224, 71, 0.8);
+    transform: scale(1.06);
+  }
+  .pick-btn:disabled {
+    cursor: default;
+  }
+
+  .team-reaction {
+    min-height: 36px;
+    border-radius: 12px;
+    padding: 5px 10px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.3);
+    color: #cbd5e1;
+  }
+  .team-reaction.correct {
+    background: #16a34a;
+    color: #ffffff;
+    animation: bounceCorrect 0.5s ease;
+  }
+  .team-reaction.wrong {
+    background: #991b1b;
+    color: #fecaca;
+    animation: wobbleWrong 0.45s ease;
+  }
+  .team-reaction.no-pick {
+    background: #334155;
+    color: #94a3b8;
+  }
+
+  @keyframes bounceCorrect {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  @keyframes wobbleWrong {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    50% { transform: translateX(8px); }
+    75% { transform: translateX(-5px); }
+  }
+
+  /* ================= FINAL RESULTS SCREEN ================= */
+  #final-screen {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+  }
+
+  .golden-trophy {
+    font-size: 7.5rem;
+    line-height: 1;
+    filter: drop-shadow(0 0 30px rgba(250, 204, 21, 0.75));
+    animation: trophyFloat 1.3s ease-in-out infinite alternate;
+  }
+
+  @keyframes trophyFloat {
+    from { transform: translateY(0) scale(1) rotate(-3deg); }
+    to { transform: translateY(-14px) scale(1.08) rotate(3deg); }
+  }
+
+  .superstar-banner {
+    background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+    color: #0f172a;
+    font-size: clamp(1.3rem, 2.5vw, 2rem);
+    font-weight: 900;
+    padding: 8px 32px;
+    border-radius: 999px;
+    letter-spacing: 1.5px;
+    box-shadow: 0 8px 25px rgba(245, 158, 11, 0.45);
+  }
+
+  .winner-title {
+    font-size: clamp(2.4rem, 4.8vw, 4.2rem);
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  }
+
+  .final-scoreboard {
+    width: 100%;
+    max-width: 760px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 6px 0;
+  }
+
+  .final-team-card {
+    background: #1e293b;
+    border: 4px solid #475569;
+    border-radius: 20px;
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.55rem;
+    font-weight: 900;
+  }
+  .final-team-card.winner-card {
+    border-color: #fde047;
+    background: linear-gradient(135deg, #422006 0%, #1e293b 100%);
+    box-shadow: 0 0 25px rgba(253, 224, 71, 0.4);
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1024px) {
+    .stage-grid { grid-template-columns: 1fr; }
+    .teams-row { grid-template-columns: repeat(2, 1fr); }
+    .character-box { min-height: 270px; }
+  }
+  @media (max-width: 600px) {
+    .teams-row { grid-template-columns: 1fr; }
+    .abcd-grid { grid-template-columns: 1fr; }
+    .final-scoreboard { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage-lights"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<div id="game-container">
+  <!-- ================= START SCREEN ================= -->
+  <section id="start-screen" class="screen active">
+    <div class="show-badge">🕵️‍♂️ ULTRA DETECTIVE 4-TEAM CHALLENGE</div>
+    <h1 class="game-main-title">🎮 GUESS MY FAVORITE SUBJECT!</h1>
+    <div class="game-subtitle">LOOK CLOSELY. THINK FAST. CHOOSE WISELY!</div>
+
+    <div class="difficulty-roadmap">
+      <div class="road-pill road-easy">🟢 Tier 1: Challenging Clues</div>
+      <div class="road-pill road-med">🟡 Tier 2: Indirect Clues</div>
+      <div class="road-pill road-hard">🔴 Tier 3: Misdirection & Decoys</div>
+      <div class="road-pill road-master">🟣 Tier 4: Master Detective Micro-Clues</div>
+    </div>
+
+    <div class="preview-strip" id="start-preview-strip"></div>
+
+    <div class="setup-bar">
+      <label for="round-count">Game Mode:</label>
+      <select id="round-count">
+        <option value="12" selected>12 Questions (3 Tier 1 → 3 Tier 2 → 3 Tier 3 → 3 Tier 4)</option>
+        <option value="16">16 Questions (4 Tier 1 → 4 Tier 2 → 4 Tier 3 → 4 Tier 4)</option>
+        <option value="hard_only">12 Questions — HARD & MASTER DETECTIVE ONLY! 🔥</option>
+      </select>
+    </div>
+
+    <button class="btn-start-show" onclick="startGame()">▶ START GAME</button>
+  </section>
+
+  <!-- ================= MAIN GAME SCREEN ================= -->
+  <section id="game-screen" class="screen">
+    <!-- Teacher Control Header -->
+    <div class="teacher-bar">
+      <div class="bar-left">
+        <div class="bar-title">🎮 GUESS MY FAVORITE SUBJECT!</div>
+        <div class="q-badge" id="progress-badge">Question 1 / 12</div>
+        <div class="diff-badge easy" id="difficulty-badge">🟢 TIER 1: CHALLENGING CLUES</div>
+      </div>
+
+      <div class="bar-controls">
+        <button class="t-btn t-btn-timer" id="btn-timer" onclick="startCountdown()">⏱️ START TIMER</button>
+        <button class="t-btn t-btn-reveal" id="btn-reveal" onclick="revealAnswers()">💖 REVEAL ANSWERS</button>
+        <button class="t-btn t-btn-next" id="btn-next" onclick="nextQuestion()">⏭️ NEXT QUESTION</button>
+        <button class="t-btn t-btn-sound" id="btn-sound" onclick="toggleSound()">🔊 SOUND ON</button>
+        <button class="t-btn t-btn-reset" id="btn-reset" onclick="resetGame()">↻ RESET GAME</button>
+      </div>
+    </div>
+
+    <!-- Middle Stage: Cartoon Student + A/B/C/D Choices -->
+    <div class="stage-grid">
+      <!-- Cartoon Character Display -->
+      <div class="character-box">
+        <div class="clue-level-tag" id="clue-tier-tag">Inspect the Props Carefully</div>
+        <div id="character-render"></div>
+
+        <!-- Reveal Heart Pop Overlay -->
+        <div class="reveal-heart-overlay" id="reveal-overlay">
+          <div id="heart-sparkles-container" style="position:relative; display:flex; align-items:center; justify-content:center;"></div>
+          <div class="revealed-answer-banner" id="revealed-subject-text">science!</div>
+          <div class="clue-explanation-pill" id="clue-explanation-text">Clue: Holding a glass prism!</div>
+        </div>
+      </div>
+
+      <!-- Timer & A, B, C, D Subject Cards -->
+      <div class="choices-panel">
+        <div class="status-timer-bar">
+          <div class="status-message" id="status-message">LOOK AT THE CLUES!</div>
+          <div class="countdown-circle" id="countdown-display">10</div>
+        </div>
+
+        <div class="abcd-grid" id="abcd-grid"></div>
+      </div>
+    </div>
+
+    <!-- Bottom: Four Simultaneous Team Panels -->
+    <div class="teams-row" id="teams-row">
+      <!-- Team Red -->
+      <div class="team-panel" data-team="0">
+        <div class="team-top">
+          <div class="team-title">🔴 TEAM RED</div>
+          <div class="team-score-badge" id="team-score-0">0</div>
+        </div>
+        <div class="team-choice-btns" id="team-btns-0">
+          <button class="pick-btn" onclick="selectTeamChoice(0, 'A')">A</button>
+          <button class="pick-btn" onclick="selectTeamChoice(0, 'B')">B</button>
+          <button class="pick-btn" onclick="selectTeamChoice(0, 'C')">C</button>
+          <button class="pick-btn" onclick="selectTeamChoice(0, 'D')">D</button>
+        </div>
+        <div class="team-reaction" id="team-react-0">Waiting for answer...</div>
+      </div>
+
+      <!-- Team Blue -->
+      <div class="team-panel" data-team="1">
+        <div class="team-top">
+          <div class="team-title">🔵 TEAM BLUE</div>
+          <div class="team-score-badge" id="team-score-1">0</div>
+        </div>
+        <div class="team-choice-btns" id="team-btns-1">
+          <button class="pick-btn" onclick="selectTeamChoice(1, 'A')">A</button>
+          <button class="pick-btn" onclick="selectTeamChoice(1, 'B')">B</button>
+          <button class="pick-btn" onclick="selectTeamChoice(1, 'C')">C</button>
+          <button class="pick-btn" onclick="selectTeamChoice(1, 'D')">D</button>
+        </div>
+        <div class="team-reaction" id="team-react-1">Waiting for answer...</div>
+      </div>
+
+      <!-- Team Yellow -->
+      <div class="team-panel" data-team="2">
+        <div class="team-top">
+          <div class="team-title">🟡 TEAM YELLOW</div>
+          <div class="team-score-badge" id="team-score-2">0</div>
+        </div>
+        <div class="team-choice-btns" id="team-btns-2">
+          <button class="pick-btn" onclick="selectTeamChoice(2, 'A')">A</button>
+          <button class="pick-btn" onclick="selectTeamChoice(2, 'B')">B</button>
+          <button class="pick-btn" onclick="selectTeamChoice(2, 'C')">C</button>
+          <button class="pick-btn" onclick="selectTeamChoice(2, 'D')">D</button>
+        </div>
+        <div class="team-reaction" id="team-react-2">Waiting for answer...</div>
+      </div>
+
+      <!-- Team Green -->
+      <div class="team-panel" data-team="3">
+        <div class="team-top">
+          <div class="team-title">🟢 TEAM GREEN</div>
+          <div class="team-score-badge" id="team-score-3">0</div>
+        </div>
+        <div class="team-choice-btns" id="team-btns-3">
+          <button class="pick-btn" onclick="selectTeamChoice(3, 'A')">A</button>
+          <button class="pick-btn" onclick="selectTeamChoice(3, 'B')">B</button>
+          <button class="pick-btn" onclick="selectTeamChoice(3, 'C')">C</button>
+          <button class="pick-btn" onclick="selectTeamChoice(3, 'D')">D</button>
+        </div>
+        <div class="team-reaction" id="team-react-3">Waiting for answer...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL RESULTS SCREEN ================= -->
+  <section id="final-screen" class="screen">
+    <div class="golden-trophy">🏆</div>
+    <div class="superstar-banner">YOU ARE THE SUBJECT SUPERSTARS!</div>
+    <h1 class="winner-title" id="final-winner-text">🔴 TEAM RED WINS!</h1>
+
+    <div class="final-scoreboard" id="final-scoreboard"></div>
+
+    <button class="btn-start-show" style="margin-top: 10px;" onclick="resetGame()">🔄 PLAY AGAIN</button>
+  </section>
+</div>
+
+<script>
+/* ==========================================================================
+   1. 8 SUBJECTS (EXACT CAPITALIZATION) & 24 ULTRA-DETECTIVE CHARACTERS
+   ========================================================================== */
+const SUBJECTS = [
+  "English",
+  "Chinese",
+  "math",
+  "social studies",
+  "science",
+  "art",
+  "music",
+  "PE"
+];
+
+const FUNNY_WRONG_REACTIONS = [
+  "🙈 Fooled by the decoy!",
+  "🤔 Look closer at the tiny details!",
+  "😅 Nice try, detectives!",
+  "🧐 Missed the hidden clue!",
+  "🙃 Tricky one! Next round!"
+];
+
+/*
+  24 Distinct, Natural, Expressive Cartoon Student Characters across 4 Tiers:
+  - Tier 1 (Challenging Clues): No background giveaways; subtle tools & visual props.
+  - Tier 2 (Indirect Clues): Symbolic subject artifacts (seal chop, nib, litmus strip, tuning fork, abacus, color wheel).
+  - Tier 3 (Misdirection & Decoys): Classic red herrings (apple decoy + Fibonacci pin + compass/protractor for math;
+    paintbrush + red Xuan paper + ink stone for Chinese; clipboard + stopwatch + whistle for PE;
+    white lab-style coat + clay bust + wooden carving tool for art; feather quill + quotation marks for English;
+    magnifying glass + ancient column coin + latitude/longitude globe grid for social studies).
+  - Tier 4 (Master Detective Micro-Clues): Tiny details only (treble clef hairclip + piano wristband for music;
+    DNA helix badge + U-magnet for science; pyramid lapel pin + mini latitude/longitude globe keychain for social studies;
+    Fibonacci spiral badge + tangram triangle for math; Chinese knot charm + jade pendant for Chinese;
+    Oxford comma pin + miniature quill charm for English).
+*/
+const CHARACTERS = [
+  // ================= TIER 1: CHALLENGING CLUES (6 Characters) =================
+  {
+    id: 1, difficulty: 1, subject: "PE",
+    clueHint: "Clue: Agility training cones & an analog stopwatch!",
+    skin: "#f1c27d", hair: "#1e293b", style: "headband", shirt: "#ef4444",
+    expr: "energetic", tilt: -4, freckles: false,
+    clue: "t1_pe_stopwatch"
+  },
+  {
+    id: 2, difficulty: 1, subject: "art",
+    clueHint: "Clue: Wooden poseable mannequin & metal palette knife!",
+    skin: "#fdd5b1", hair: "#7e22ce", style: "ponytail", shirt: "#fef08a",
+    expr: "wink", tilt: 5, freckles: true,
+    clue: "t1_art_knife"
+  },
+  {
+    id: 3, difficulty: 1, subject: "science",
+    clueHint: "Clue: Glass triangular prism refracting light into a spectrum!",
+    skin: "#ffdbac", hair: "#b45309", style: "braids", shirt: "#ffffff", glasses: true,
+    expr: "curious", tilt: -3, freckles: true,
+    clue: "t1_science_prism"
+  },
+  {
+    id: 4, difficulty: 1, subject: "music",
+    clueHint: "Clue: Wooden pyramid metronome with a weighted pendulum!",
+    skin: "#ffdbac", hair: "#451a03", style: "spiky", shirt: "#ec4899",
+    expr: "happy", tilt: 4, freckles: false,
+    clue: "t1_music_metronome"
+  },
+  {
+    id: 5, difficulty: 1, subject: "math",
+    clueHint: "Clue: Drafting compass divider & right-angle triangle ruler!",
+    skin: "#ffdbac", hair: "#78350f", style: "curly", shirt: "#0ea5e9", glasses: true,
+    expr: "confident", tilt: -2, freckles: false,
+    clue: "t1_math_drafting"
+  },
+  {
+    id: 6, difficulty: 1, subject: "social studies",
+    clueHint: "Clue: Ancient stone sundial & rolled parchment map!",
+    skin: "#f1c27d", hair: "#5c3a21", style: "ponytail", shirt: "#10b981",
+    expr: "curious", tilt: 3, freckles: false,
+    clue: "t1_social_sundial"
+  },
+
+  // ================= TIER 2: INDIRECT CLUES (6 Characters) =================
+  {
+    id: 7, difficulty: 2, subject: "Chinese",
+    clueHint: "Clue: Carved red stone seal stamp (chop) & vermilion ink paste!",
+    skin: "#f8cfa9", hair: "#0f172a", style: "short", shirt: "#dc2626",
+    expr: "focused", tilt: -3, freckles: false,
+    clue: "t2_chinese_seal"
+  },
+  {
+    id: 8, difficulty: 2, subject: "English",
+    clueHint: "Clue: Gold fountain pen nib & leather bookmark with tassel!",
+    skin: "#fdd5b1", hair: "#4a2c2a", style: "pigtails", shirt: "#f43f5e",
+    expr: "happy", tilt: 3, freckles: true,
+    clue: "t2_english_nib"
+  },
+  {
+    id: 9, difficulty: 2, subject: "science",
+    clueHint: "Clue: Testing a solution in a test tube with a pH litmus strip!",
+    skin: "#e0ac69", hair: "#1e293b", style: "wild", shirt: "#14b8a6",
+    expr: "curious", tilt: 5, freckles: false,
+    clue: "t2_science_litmus"
+  },
+  {
+    id: 10, difficulty: 2, subject: "music",
+    clueHint: "Clue: Vibrating silver tuning fork!",
+    skin: "#8d5524", hair: "#18181b", style: "puffs", shirt: "#a855f7",
+    expr: "wink", tilt: -4, freckles: false,
+    clue: "t2_music_fork"
+  },
+  {
+    id: 11, difficulty: 2, subject: "math",
+    clueHint: "Clue: Traditional wooden bead abacus!",
+    skin: "#c68642", hair: "#1e1b18", style: "bob", shirt: "#6366f1",
+    expr: "confident", tilt: -4, freckles: false,
+    clue: "t2_math_abacus"
+  },
+  {
+    id: 12, difficulty: 2, subject: "art",
+    clueHint: "Clue: Six-hue color wheel & charcoal sketching stick!",
+    skin: "#fdd5b1", hair: "#27272a", style: "beret", shirt: "#38bdf8",
+    expr: "focused", tilt: 4, freckles: true,
+    clue: "t2_art_colorwheel"
+  },
+
+  // ================= TIER 3: MISDIRECTION & DECOYS (6 Characters) =================
+  {
+    id: 13, difficulty: 3, subject: "math",
+    clueHint: "Decoy Clue: Holding an apple decoy, BUT wearing a Fibonacci spiral pin & holding a compass/protractor!",
+    skin: "#c68642", hair: "#1e1b18", style: "bob", shirt: "#6366f1",
+    expr: "confident", tilt: -4, freckles: false,
+    clue: "t3_math_decoy"
+  },
+  {
+    id: 14, difficulty: 3, subject: "Chinese",
+    clueHint: "Decoy Clue: Holding a brush like art, BUT writing vertical strokes on red Xuan paper with an ink stone!",
+    skin: "#f5cba7", hair: "#2c1e16", style: "buns", shirt: "#991b1b",
+    expr: "happy", tilt: -2, freckles: false,
+    clue: "t3_chinese_decoy"
+  },
+  {
+    id: 15, difficulty: 3, subject: "PE",
+    clueHint: "Decoy Clue: Holding a notebook/clipboard, BUT wearing a coach whistle & holding a stopwatch!",
+    skin: "#e0ac69", hair: "#3f2e21", style: "ponytail", shirt: "#22c55e",
+    expr: "energetic", tilt: -3, freckles: false,
+    clue: "t3_pe_decoy"
+  },
+  {
+    id: 16, difficulty: 3, subject: "art",
+    clueHint: "Decoy Clue: Wearing a white coat like science, BUT sculpting a clay bust with a wooden carving tool!",
+    skin: "#fdd5b1", hair: "#27272a", style: "wild", shirt: "#f8fafc",
+    expr: "focused", tilt: 4, freckles: true,
+    clue: "t3_art_decoy"
+  },
+  {
+    id: 17, difficulty: 3, subject: "English",
+    clueHint: "Decoy Clue: Feather quill pen & quotation marks (“ ”) on their sweater!",
+    skin: "#e0ac69", hair: "#3b2f2f", style: "curly", shirt: "#1d4ed8",
+    expr: "confident", tilt: 3, freckles: false,
+    clue: "t3_english_decoy"
+  },
+  {
+    id: 18, difficulty: 3, subject: "social studies",
+    clueHint: "Decoy Clue: Magnifying glass looks like science, BUT inspecting an ancient column coin & latitude/longitude lines!",
+    skin: "#8d5524", hair: "#0f172a", style: "headband", shirt: "#d97706",
+    expr: "curious", tilt: 4, freckles: false,
+    clue: "t3_social_decoy"
+  },
+
+  // ================= TIER 4: MASTER DETECTIVE MICRO-CLUES (6 Characters) =================
+  {
+    id: 19, difficulty: 4, subject: "music",
+    clueHint: "Master Clue: Tiny treble-clef hairclip & black-and-white piano-key wristband!",
+    skin: "#ffdbac", hair: "#1e293b", style: "bob", shirt: "#334155",
+    expr: "wink", tilt: -4, freckles: false,
+    clue: "t4_music_micro"
+  },
+  {
+    id: 20, difficulty: 4, subject: "science",
+    clueHint: "Master Clue: Tiny DNA helix badge on pocket & small U-magnet in hand!",
+    skin: "#fdd5b1", hair: "#334155", style: "short", shirt: "#0f766e", glasses: true,
+    expr: "curious", tilt: 3, freckles: true,
+    clue: "t4_science_micro"
+  },
+  {
+    id: 21, difficulty: 4, subject: "social studies",
+    clueHint: "Master Clue: Tiny pyramid lapel pin & mini latitude/longitude globe keychain!",
+    skin: "#f1c27d", hair: "#78350f", style: "pigtails", shirt: "#92400e",
+    expr: "happy", tilt: -3, freckles: false,
+    clue: "t4_social_micro"
+  },
+  {
+    id: 22, difficulty: 4, subject: "math",
+    clueHint: "Master Clue: Tiny Fibonacci golden-spiral badge & miniature tangram triangle!",
+    skin: "#e0ac69", hair: "#0f172a", style: "spiky", shirt: "#1e3a8a",
+    expr: "confident", tilt: 4, freckles: false,
+    clue: "t4_math_micro"
+  },
+  {
+    id: 23, difficulty: 4, subject: "Chinese",
+    clueHint: "Master Clue: Tiny red Chinese knot charm & green jade ring pendant!",
+    skin: "#f8cfa9", hair: "#18181b", style: "buns", shirt: "#be123c",
+    expr: "happy", tilt: -2, freckles: false,
+    clue: "t4_chinese_micro"
+  },
+  {
+    id: 24, difficulty: 4, subject: "English",
+    clueHint: "Master Clue: Tiny Oxford comma ( , ) pin on pocket & miniature quill charm!",
+    skin: "#c68642", hair: "#1e293b", style: "ponytail", shirt: "#0369a1",
+    expr: "energetic", tilt: 3, freckles: false,
+    clue: "t4_english_micro"
+  }
+];
+
+/* Helpers for natural organic color shading & articulated hands */
+function adjustHexColor(hex, amt) {
+  let col = hex.replace("#", "");
+  if (col.length === 3) col = col.split("").map(c => c + c).join("");
+  const num = parseInt(col, 16);
+  const r = Math.min(255, Math.max(0, (num >> 16) + amt));
+  const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+  const b = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+  return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+function renderArticulatedHand(x, y, skin, skinDark, pose = "relaxed", flip = false) {
+  const s = flip ? -1 : 1;
+  if (pose === "grip") {
+    return `
+      <g transform="translate(${x}, ${y}) scale(${s}, 1)">
+        <ellipse cx="0" cy="0" rx="13" ry="11" fill="${skin}" stroke="#27272a" stroke-width="2.6"/>
+        <path d="M-8 -6 Q3 -11 11 -4" fill="none" stroke="${skinDark}" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M-9 0 Q4 -4 12 2" fill="none" stroke="${skinDark}" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M-7 6 Q3 3 10 7" fill="none" stroke="${skinDark}" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="-6" cy="-7" rx="6.5" ry="4" transform="rotate(-25 -6 -7)" fill="${skin}" stroke="#27272a" stroke-width="2.2"/>
+      </g>
+    `;
+  } else if (pose === "support") {
+    return `
+      <g transform="translate(${x}, ${y}) scale(${s}, 1)">
+        <path d="M-12 2 Q-4 12 10 8 Q15 4 11 -3 Q2 2 -12 2 Z" fill="${skin}" stroke="#27272a" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M-3 7 L7 4" stroke="${skinDark}" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    `;
+  } else if (pose === "wave") {
+    return `
+      <g transform="translate(${x}, ${y}) scale(${s}, 1)">
+        <ellipse cx="0" cy="2" rx="11" ry="10" fill="${skin}" stroke="#27272a" stroke-width="2.6"/>
+        <rect x="-10" y="-12" width="4.5" height="12" rx="2.2" transform="rotate(-14 -8 -6)" fill="${skin}" stroke="#27272a" stroke-width="2"/>
+        <rect x="-4" y="-15" width="4.5" height="14" rx="2.2" transform="rotate(-4 -2 -8)" fill="${skin}" stroke="#27272a" stroke-width="2"/>
+        <rect x="2" y="-14" width="4.5" height="13" rx="2.2" transform="rotate(6 4 -8)" fill="${skin}" stroke="#27272a" stroke-width="2"/>
+        <rect x="7" y="-10" width="4.2" height="10" rx="2" transform="rotate(16 9 -5)" fill="${skin}" stroke="#27272a" stroke-width="2"/>
+        <ellipse cx="-11" cy="1" rx="5.5" ry="3.5" transform="rotate(-35 -11 1)" fill="${skin}" stroke="#27272a" stroke-width="2"/>
+      </g>
+    `;
+  }
+  return `
+    <g transform="translate(${x}, ${y}) scale(${s}, 1)">
+      <ellipse cx="0" cy="0" rx="12" ry="10" fill="${skin}" stroke="#27272a" stroke-width="2.6"/>
+      <path d="M-5 -2 Q2 -5 8 -1" fill="none" stroke="${skinDark}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-4 4 Q2 2 7 5" fill="none" stroke="${skinDark}" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  `;
+}
+
+/* Natural, Expressive SVG Illustration Generator */
+function createCharacterSVG(char) {
+  const { id, skin, hair, style, shirt, glasses, clue, expr = "happy", tilt = 0, freckles = false } = char;
+  const skinShadow = adjustHexColor(skin, -24);
+  const hairHighlight = adjustHexColor(hair, 34);
+  const hairShadow = adjustHexColor(hair, -22);
+  const shirtShadow = adjustHexColor(shirt, -28);
+  const shirtHighlight = adjustHexColor(shirt, 22);
+
+  let bgClues = "";
+  let hairBack = "";
+  let hairFront = "";
+  let outfitDetails = "";
+  let propBehindHands = "";
+  let propInFront = "";
+
+  let leftArm = { elbow: [168, 226], hand: [184, 256], pose: "relaxed" };
+  let rightArm = { elbow: [332, 226], hand: [316, 256], pose: "relaxed" };
+
+  // ================= LAYERED NATURAL HAIR =================
+  if (style === "pigtails") {
+    hairBack = `
+      <path d="M196 105 C166 108, 162 145, 178 164 C186 150, 194 134, 202 124 Z" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <path d="M304 105 C334 108, 338 145, 322 164 C314 150, 306 134, 298 124 Z" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <circle cx="195" cy="106" r="6" fill="#f43f5e" stroke="#27272a" stroke-width="2"/>
+      <circle cx="305" cy="106" r="6" fill="#f43f5e" stroke="#27272a" stroke-width="2"/>
+    `;
+  } else if (style === "ponytail") {
+    hairBack = `
+      <path d="M294 88 C332 84, 344 128, 324 156 C318 136, 308 118, 296 108 Z" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <path d="M306 94 C324 98, 330 124, 322 142" fill="none" stroke="${hairHighlight}" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="298" cy="95" rx="6" ry="8" transform="rotate(-25 298 95)" fill="#38bdf8" stroke="#27272a" stroke-width="2"/>
+    `;
+  } else if (style === "buns") {
+    hairBack = `
+      <circle cx="196" cy="78" r="19" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <circle cx="304" cy="78" r="19" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <path d="M188 70 A 10 10 0 0 1 202 68" fill="none" stroke="${hairHighlight}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M298 68 A 10 10 0 0 1 312 70" fill="none" stroke="${hairHighlight}" stroke-width="3" stroke-linecap="round"/>
+      <rect x="187" y="90" width="18" height="6" rx="3" fill="#facc15" stroke="#27272a" stroke-width="1.5"/>
+      <rect x="295" y="90" width="18" height="6" rx="3" fill="#facc15" stroke="#27272a" stroke-width="1.5"/>
+    `;
+  } else if (style === "puffs") {
+    hairBack = `
+      <circle cx="188" cy="84" r="22" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <circle cx="312" cy="84" r="22" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <circle cx="182" cy="78" r="6" fill="${hairHighlight}" opacity="0.55"/>
+      <circle cx="306" cy="78" r="6" fill="${hairHighlight}" opacity="0.55"/>
+    `;
+  } else if (style === "braids") {
+    hairBack = `
+      <path d="M190 120 Q180 142 188 164 Q196 142 196 122 Z" fill="${hair}" stroke="#27272a" stroke-width="2.8"/>
+      <path d="M310 120 Q320 142 312 164 Q304 142 304 122 Z" fill="${hair}" stroke="#27272a" stroke-width="2.8"/>
+      <circle cx="188" cy="164" r="4.5" fill="#38bdf8" stroke="#27272a" stroke-width="1.8"/>
+      <circle cx="312" cy="164" r="4.5" fill="#38bdf8" stroke="#27272a" stroke-width="1.8"/>
+    `;
+  } else if (style === "bob") {
+    hairBack = `
+      <path d="M192 108 C186 136, 192 156, 206 162 L294 162 C308 156, 314 136, 308 108 Z" fill="${hairShadow}" stroke="#27272a" stroke-width="3"/>
+    `;
+  }
+
+  // Layered Front Hair & Fringe
+  if (style === "beret") {
+    hairFront = `
+      <path d="M196 112 C196 72, 304 72, 304 112 C286 92, 260 98, 246 88 C232 98, 212 94, 196 112 Z" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <path d="M204 82 C226 56, 298 58, 314 84 C318 92, 292 98, 254 94 C218 90, 198 88, 204 82 Z" fill="#ef4444" stroke="#27272a" stroke-width="3"/>
+      <line x1="264" y1="63" x2="268" y2="55" stroke="#991b1b" stroke-width="3.5" stroke-linecap="round"/>
+    `;
+  } else if (style === "headband") {
+    hairFront = `
+      <path d="M196 112 C194 64, 306 64, 304 112 C284 88, 262 96, 248 84 C232 96, 214 90, 196 112 Z" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <path d="M197 96 Q250 82 303 96" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+      <path d="M197 96 Q250 82 303 96" fill="none" stroke="#27272a" stroke-width="2.5" stroke-linecap="round"/>
+    `;
+  } else if (style === "spiky" || style === "wild") {
+    hairFront = `
+      <path d="M195 112 C192 90, 202 68, 214 62 L224 78 L242 54 L256 76 L276 58 L286 78 C298 72, 308 92, 305 112 C286 92, 264 96, 248 86 C230 96, 212 92, 195 112 Z" fill="${hair}" stroke="#27272a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M222 86 Q248 76 274 86" fill="none" stroke="${hairHighlight}" stroke-width="3" stroke-linecap="round"/>
+    `;
+  } else if (style === "curly") {
+    hairFront = `
+      <path d="M194 112 C186 96, 194 74, 212 68 C222 56, 244 54, 258 62 C274 54, 294 62, 300 78 C312 86, 312 104, 304 112 C286 92, 262 96, 248 86 C232 96, 212 92, 194 112 Z" fill="${hair}" stroke="#27272a" stroke-width="3"/>
+      <circle cx="222" cy="74" r="6" fill="none" stroke="${hairHighlight}" stroke-width="2.5"/>
+      <circle cx="272" cy="74" r="6" fill="none" stroke="${hairHighlight}" stroke-width="2.5"/>
+    `;
+  } else {
+    hairFront = `
+      <path d="M195 114 C194 62, 306 62, 305 114 C290 92, 268 98, 252 84 C236 98, 212 92, 195 114 Z" fill="${hair}" stroke="#27272a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M216 82 Q250 70 282 82" fill="none" stroke="${hairHighlight}" stroke-width="3.2" stroke-linecap="round"/>
+    `;
+  }
+
+  // ================= EXPRESSIVE FACIAL FEATURES =================
+  let eyesAndBrows = "";
+  let mouthSVG = "";
+
+  if (expr === "wink") {
+    eyesAndBrows = `
+      <path d="M220 103 Q230 98 239 102" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M261 105 Q271 101 280 106" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="230" cy="116" rx="6.5" ry="7.5" fill="#1e293b"/>
+      <circle cx="228" cy="113" r="2.6" fill="#ffffff"/>
+      <circle cx="232" cy="118" r="1.2" fill="#ffffff"/>
+      <path d="M261 116 Q270 109 279 116" fill="none" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round"/>
+    `;
+    mouthSVG = `<path d="M237 134 Q250 147 264 133" fill="none" stroke="#27272a" stroke-width="3.5" stroke-linecap="round"/>`;
+  } else if (expr === "curious") {
+    eyesAndBrows = `
+      <path d="M220 101 Q230 96 239 101" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M261 104 Q270 101 280 105" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="230" cy="116" rx="6.8" ry="7.8" fill="#1e293b"/>
+      <circle cx="228" cy="113" r="2.6" fill="#ffffff"/>
+      <ellipse cx="270" cy="116" rx="6.8" ry="7.8" fill="#1e293b"/>
+      <circle cx="268" cy="113" r="2.6" fill="#ffffff"/>
+    `;
+    mouthSVG = `<path d="M240 137 Q251 142 261 134" fill="none" stroke="#27272a" stroke-width="3.4" stroke-linecap="round"/>`;
+  } else if (expr === "energetic") {
+    eyesAndBrows = `
+      <path d="M220 103 Q230 98 239 103" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M261 103 Q270 98 280 103" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M222 117 Q230 108 238 117" fill="none" stroke="#1e293b" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M262 117 Q270 108 278 117" fill="none" stroke="#1e293b" stroke-width="3.8" stroke-linecap="round"/>
+    `;
+    mouthSVG = `
+      <path d="M236 133 Q250 151 264 133 Z" fill="#ef4444" stroke="#27272a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M241 142 Q250 147 259 142" fill="none" stroke="#fca5a5" stroke-width="3" stroke-linecap="round"/>
+    `;
+  } else if (expr === "focused") {
+    eyesAndBrows = `
+      <path d="M220 104 L239 107" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M280 104 L261 107" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="230" cy="116" rx="6.2" ry="7" fill="#1e293b"/>
+      <circle cx="228" cy="113" r="2.4" fill="#ffffff"/>
+      <ellipse cx="270" cy="116" rx="6.2" ry="7" fill="#1e293b"/>
+      <circle cx="268" cy="113" r="2.4" fill="#ffffff"/>
+    `;
+    mouthSVG = `<path d="M240 136 Q250 143 260 136" fill="none" stroke="#27272a" stroke-width="3.4" stroke-linecap="round"/>`;
+  } else if (expr === "confident") {
+    eyesAndBrows = `
+      <path d="M220 105 Q230 102 239 105" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M261 101 Q271 97 280 102" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="230" cy="116" rx="6.5" ry="7.2" fill="#1e293b"/>
+      <circle cx="228" cy="113" r="2.5" fill="#ffffff"/>
+      <ellipse cx="270" cy="116" rx="6.5" ry="7.2" fill="#1e293b"/>
+      <circle cx="268" cy="113" r="2.5" fill="#ffffff"/>
+    `;
+    mouthSVG = `<path d="M237 135 Q251 146 265 132" fill="none" stroke="#27272a" stroke-width="3.5" stroke-linecap="round"/>`;
+  } else {
+    eyesAndBrows = `
+      <path d="M220 103 Q230 98 239 103" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M261 103 Q270 98 280 103" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="230" cy="116" rx="6.5" ry="7.5" fill="#1e293b"/>
+      <circle cx="228" cy="113" r="2.6" fill="#ffffff"/>
+      <circle cx="232" cy="118" r="1.2" fill="#ffffff"/>
+      <ellipse cx="270" cy="116" rx="6.5" ry="7.5" fill="#1e293b"/>
+      <circle cx="268" cy="113" r="2.6" fill="#ffffff"/>
+      <circle cx="272" cy="118" r="1.2" fill="#ffffff"/>
+    `;
+    mouthSVG = `<path d="M237 134 Q250 148 263 134" fill="none" stroke="#27272a" stroke-width="3.5" stroke-linecap="round"/>`;
+  }
+
+  const frecklesSVG = freckles ? `
+    <circle cx="212" cy="125" r="1.3" fill="${skinShadow}"/><circle cx="218" cy="123" r="1.3" fill="${skinShadow}"/><circle cx="215" cy="128" r="1.3" fill="${skinShadow}"/>
+    <circle cx="288" cy="125" r="1.3" fill="${skinShadow}"/><circle cx="282" cy="123" r="1.3" fill="${skinShadow}"/><circle cx="285" cy="128" r="1.3" fill="${skinShadow}"/>
+  ` : "";
+
+  // ================= TIER 1: CHALLENGING CLUES =================
+  if (clue === "t1_pe_stopwatch") {
+    leftArm = { elbow: [158, 218], hand: [176, 244], pose: "support" };
+    rightArm = { elbow: [346, 214], hand: [324, 238], pose: "grip" };
+    outfitDetails = `
+      <line x1="204" y1="210" x2="296" y2="210" stroke="#ffffff" stroke-width="5"/>
+      <line x1="204" y1="220" x2="296" y2="220" stroke="#facc15" stroke-width="3"/>
+    `;
+    propBehindHands = `
+      <polygon points="154,254 166,222 178,254" fill="#f97316" stroke="#27272a" stroke-width="2.5"/>
+      <rect x="150" y="254" width="32" height="5" rx="2" fill="#f97316" stroke="#27272a" stroke-width="2"/>
+      <circle cx="332" cy="232" r="24" fill="#f8fafc" stroke="#27272a" stroke-width="3.2"/>
+      <rect x="327" y="202" width="10" height="7" fill="#ef4444" stroke="#27272a" stroke-width="2"/>
+      <line x1="332" y1="232" x2="332" y2="215" stroke="#ef4444" stroke-width="2.8"/>
+      <line x1="332" y1="232" x2="344" y2="232" stroke="#0f172a" stroke-width="2.5"/>
+    `;
+  } else if (clue === "t1_art_knife") {
+    leftArm = { elbow: [158, 216], hand: [182, 242], pose: "support" };
+    rightArm = { elbow: [344, 214], hand: [324, 234], pose: "grip" };
+    propBehindHands = `
+      <circle cx="174" cy="204" r="9" fill="#d97706" stroke="#27272a" stroke-width="2.4"/>
+      <rect x="166" y="215" width="16" height="22" rx="5" fill="#f59e0b" stroke="#27272a" stroke-width="2.4"/>
+      <line x1="168" y1="237" x2="164" y2="258" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+      <line x1="180" y1="237" x2="184" y2="258" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+      <line x1="316" y1="264" x2="334" y2="226" stroke="#78350f" stroke-width="7" stroke-linecap="round"/>
+      <polygon points="334,226 352,188 358,194 340,228" fill="#cbd5e1" stroke="#27272a" stroke-width="2.4"/>
+    `;
+  } else if (clue === "t1_science_prism") {
+    leftArm = { elbow: [158, 218], hand: [180, 242], pose: "support" };
+    rightArm = { elbow: [346, 214], hand: [324, 236], pose: "grip" };
+    propBehindHands = `
+      <line x1="278" y1="212" x2="320" y2="226" stroke="#ffffff" stroke-width="4"/>
+      <polygon points="332,202 308,246 356,246" fill="rgba(186, 230, 253, 0.85)" stroke="#27272a" stroke-width="3"/>
+      <line x1="344" y1="224" x2="386" y2="212" stroke="#ef4444" stroke-width="3"/>
+      <line x1="346" y1="228" x2="388" y2="222" stroke="#facc15" stroke-width="3"/>
+      <line x1="348" y1="232" x2="388" y2="232" stroke="#22c55e" stroke-width="3"/>
+      <line x1="350" y1="236" x2="386" y2="242" stroke="#3b82f6" stroke-width="3"/>
+    `;
+  } else if (clue === "t1_music_metronome") {
+    leftArm = { elbow: [164, 224], hand: [178, 254], pose: "relaxed" };
+    rightArm = { elbow: [346, 218], hand: [320, 256], pose: "support" };
+    propBehindHands = `
+      <polygon points="332,186 308,256 356,256" fill="#b45309" stroke="#27272a" stroke-width="3"/>
+      <polygon points="332,196 318,248 346,248" fill="#fef3c7"/>
+      <line x1="332" y1="248" x2="346" y2="202" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+      <rect x="339" y="212" width="8" height="6" fill="#ef4444" stroke="#27272a" stroke-width="1.5"/>
+    `;
+  } else if (clue === "t1_math_drafting") {
+    leftArm = { elbow: [154, 214], hand: [174, 238], pose: "grip" };
+    rightArm = { elbow: [346, 216], hand: [324, 238], pose: "grip" };
+    propBehindHands = `
+      <polygon points="150,256 150,196 196,256" fill="rgba(186, 230, 253, 0.85)" stroke="#27272a" stroke-width="2.8"/>
+      <polygon points="158,246 158,216 180,246" fill="#fefce8" stroke="#0284c7" stroke-width="2"/>
+      <circle cx="332" cy="198" r="6" fill="#94a3b8" stroke="#27272a" stroke-width="2.5"/>
+      <line x1="330" y1="204" x2="314" y2="258" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+      <line x1="334" y1="204" x2="350" y2="258" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+    `;
+  } else if (clue === "t1_social_sundial") {
+    leftArm = { elbow: [156, 216], hand: [178, 236], pose: "grip" };
+    rightArm = { elbow: [346, 218], hand: [322, 250], pose: "support" };
+    propBehindHands = `
+      <rect x="150" y="218" width="52" height="20" rx="5" fill="#fef3c7" stroke="#27272a" stroke-width="2.8" transform="rotate(-16 176 228)"/>
+      <ellipse cx="332" cy="246" rx="34" ry="14" fill="#cbd5e1" stroke="#27272a" stroke-width="3"/>
+      <polygon points="332,246 332,218 350,242" fill="#64748b" stroke="#27272a" stroke-width="2.2"/>
+    `;
+  }
+
+  // ================= TIER 2: INDIRECT CLUES =================
+  else if (clue === "t2_chinese_seal") {
+    leftArm = { elbow: [158, 218], hand: [182, 244], pose: "support" };
+    rightArm = { elbow: [346, 214], hand: [324, 236], pose: "grip" };
+    propBehindHands = `
+      <ellipse cx="174" cy="244" rx="22" ry="11" fill="#ffffff" stroke="#27272a" stroke-width="2.8"/>
+      <ellipse cx="174" cy="242" rx="15" ry="6" fill="#dc2626"/>
+      <rect x="322" y="204" width="20" height="44" rx="4" fill="#b91c1c" stroke="#27272a" stroke-width="3"/>
+      <circle cx="332" cy="200" r="7" fill="#f59e0b" stroke="#27272a" stroke-width="2.5"/>
+    `;
+  } else if (clue === "t2_english_nib") {
+    leftArm = { elbow: [158, 218], hand: [180, 242], pose: "support" };
+    rightArm = { elbow: [346, 214], hand: [324, 236], pose: "grip" };
+    propBehindHands = `
+      <rect x="162" y="204" width="22" height="54" rx="3" fill="#7c2d12" stroke="#27272a" stroke-width="2.6"/>
+      <line x1="173" y1="194" x2="173" y2="204" stroke="#facc15" stroke-width="3"/>
+      <line x1="316" y1="262" x2="342" y2="206" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+      <polygon points="339,208 352,186 348,212" fill="#facc15" stroke="#27272a" stroke-width="2"/>
+    `;
+  } else if (clue === "t2_science_litmus") {
+    leftArm = { elbow: [156, 216], hand: [178, 236], pose: "grip" };
+    rightArm = { elbow: [346, 216], hand: [324, 238], pose: "grip" };
+    propBehindHands = `
+      <rect x="164" y="204" width="18" height="54" rx="9" fill="#e0f2fe" stroke="#27272a" stroke-width="2.8"/>
+      <rect x="166" y="232" width="14" height="24" rx="6" fill="#38bdf8"/>
+      <rect x="322" y="202" width="12" height="48" rx="2" fill="#fef08a" stroke="#27272a" stroke-width="2.4" transform="rotate(14 328 226)"/>
+      <rect x="318" y="232" width="12" height="18" fill="#ef4444" transform="rotate(14 328 226)"/>
+    `;
+  } else if (clue === "t2_music_fork") {
+    leftArm = { elbow: [164, 224], hand: [178, 254], pose: "relaxed" };
+    rightArm = { elbow: [346, 214], hand: [324, 242], pose: "grip" };
+    propBehindHands = `
+      <line x1="332" y1="258" x2="332" y2="226" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+      <path d="M322 192 L322 216 A 10 10 0 0 0 342 216 L342 192" fill="none" stroke="#94a3b8" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M314 196 Q310 204 314 212 M350 196 Q354 204 350 212" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+    `;
+  } else if (clue === "t2_math_abacus") {
+    leftArm = { elbow: [158, 218], hand: [182, 242], pose: "support" };
+    rightArm = { elbow: [346, 216], hand: [320, 244], pose: "support" };
+    propBehindHands = `
+      <rect x="294" y="202" width="68" height="52" rx="6" fill="#fef3c7" stroke="#78350f" stroke-width="4"/>
+      <line x1="298" y1="218" x2="358" y2="218" stroke="#78350f" stroke-width="2.5"/>
+      <line x1="298" y1="236" x2="358" y2="236" stroke="#78350f" stroke-width="2.5"/>
+      <circle cx="310" cy="218" r="5" fill="#ef4444"/><circle cx="322" cy="218" r="5" fill="#ef4444"/><circle cx="346" cy="218" r="5" fill="#ef4444"/>
+      <circle cx="310" cy="236" r="5" fill="#0284c7"/><circle cx="334" cy="236" r="5" fill="#0284c7"/><circle cx="346" cy="236" r="5" fill="#0284c7"/>
+    `;
+  } else if (clue === "t2_art_colorwheel") {
+    leftArm = { elbow: [158, 216], hand: [182, 240], pose: "support" };
+    rightArm = { elbow: [344, 214], hand: [324, 234], pose: "grip" };
+    propBehindHands = `
+      <circle cx="174" cy="232" r="24" fill="#ffffff" stroke="#27272a" stroke-width="3"/>
+      <path d="M174,232 L174,208 A24,24 0 0,1 195,220 Z" fill="#ef4444"/>
+      <path d="M174,232 L195,220 A24,24 0 0,1 195,244 Z" fill="#f97316"/>
+      <path d="M174,232 L195,244 A24,24 0 0,1 174,256 Z" fill="#facc15"/>
+      <path d="M174,232 L174,256 A24,24 0 0,1 153,244 Z" fill="#22c55e"/>
+      <path d="M174,232 L153,244 A24,24 0 0,1 153,220 Z" fill="#3b82f6"/>
+      <path d="M174,232 L153,220 A24,24 0 0,1 174,208 Z" fill="#a855f7"/>
+      <circle cx="174" cy="232" r="7" fill="#ffffff" stroke="#27272a" stroke-width="2"/>
+      <line x1="316" y1="256" x2="344" y2="202" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+    `;
+  }
+
+  // ================= TIER 3: MISDIRECTION & DECOYS! =================
+  else if (clue === "t3_math_decoy") {
+    // Holding an apple decoy, wearing a Fibonacci spiral pin & holding a compass/protractor
+    leftArm = { elbow: [158, 216], hand: [182, 240], pose: "support" };
+    rightArm = { elbow: [344, 214], hand: [324, 234], pose: "grip" };
+    outfitDetails = `
+      <!-- Fibonacci Golden Spiral Pin -->
+      <rect x="262" y="204" width="24" height="17" rx="3" fill="#ffffff" stroke="#27272a" stroke-width="2"/>
+      <path d="M273 215 A 3 3 0 0 1 277 212 A 5 5 0 0 1 269 216 A 8 8 0 0 1 281 209" fill="none" stroke="#2563eb" stroke-width="2"/>
+    `;
+    propBehindHands = `
+      <!-- Red Apple Decoy -->
+      <circle cx="174" cy="236" r="18" fill="#ef4444" stroke="#27272a" stroke-width="2.6"/>
+      <path d="M174 218 Q181 209 187 215" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Geometry Protractor & Compass -->
+      <path d="M294 256 A 38 38 0 0 1 370 256 Z" fill="rgba(186, 230, 253, 0.9)" stroke="#27272a" stroke-width="2.8"/>
+      <line x1="332" y1="256" x2="332" y2="224" stroke="#0284c7" stroke-width="2"/>
+      <line x1="332" y1="256" x2="312" y2="232" stroke="#0284c7" stroke-width="2"/>
+      <line x1="332" y1="256" x2="352" y2="232" stroke="#0284c7" stroke-width="2"/>
+    `;
+  } else if (clue === "t3_chinese_decoy") {
+    // Holding a brush like art while writing vertical strokes on red Xuan paper with an ink stone
+    leftArm = { elbow: [156, 216], hand: [178, 238], pose: "support" };
+    rightArm = { elbow: [344, 214], hand: [324, 234], pose: "grip" };
+    propBehindHands = `
+      <!-- Red Xuan Paper with Vertical Brush Strokes & Ink Stone -->
+      <rect x="148" y="196" width="46" height="66" rx="4" fill="#ef4444" stroke="#27272a" stroke-width="2.8"/>
+      <line x1="171" y1="206" x2="171" y2="252" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+      <line x1="160" y1="218" x2="182" y2="218" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="158" y1="236" x2="184" y2="236" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="186" cy="262" rx="16" ry="8" fill="#334155" stroke="#27272a" stroke-width="2.2"/>
+      <!-- Calligraphy Brush -->
+      <line x1="322" y1="270" x2="345" y2="180" stroke="#92400e" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M341 182 Q352 158 355 154 Q357 170 349 184 Z" fill="#1e293b"/>
+    `;
+  } else if (clue === "t3_pe_decoy") {
+    // Holding a notebook/clipboard while wearing a coach whistle & holding a stopwatch
+    leftArm = { elbow: [154, 214], hand: [176, 236], pose: "grip" };
+    rightArm = { elbow: [346, 214], hand: [324, 238], pose: "grip" };
+    outfitDetails = `
+      <path d="M226 182 L250 222 L274 182" fill="none" stroke="#facc15" stroke-width="3.8"/>
+      <ellipse cx="250" cy="226" rx="11" ry="7" fill="#cbd5e1" stroke="#27272a" stroke-width="2.6"/>
+    `;
+    propBehindHands = `
+      <rect x="150" y="202" width="48" height="62" rx="6" fill="#b45309" stroke="#27272a" stroke-width="3"/>
+      <rect x="156" y="210" width="36" height="46" fill="#ffffff"/>
+      <line x1="162" y1="222" x2="186" y2="222" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="162" y1="232" x2="186" y2="232" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="332" cy="236" r="22" fill="#e2e8f0" stroke="#27272a" stroke-width="3.2"/>
+      <rect x="327" y="208" width="10" height="7" fill="#ef4444" stroke="#27272a" stroke-width="2"/>
+      <line x1="332" y1="236" x2="332" y2="220" stroke="#ef4444" stroke-width="2.8"/>
+      <line x1="332" y1="236" x2="343" y2="236" stroke="#0f172a" stroke-width="2.5"/>
+    `;
+  } else if (clue === "t3_art_decoy") {
+    // Wearing a white coat like science while sculpting a clay bust with a wooden carving tool
+    leftArm = { elbow: [156, 216], hand: [178, 236], pose: "grip" };
+    rightArm = { elbow: [346, 218], hand: [322, 250], pose: "support" };
+    outfitDetails = `
+      <path d="M225 182 L250 230 L275 182" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+    `;
+    propBehindHands = `
+      <ellipse cx="332" cy="252" rx="28" ry="13" fill="#d97706" stroke="#27272a" stroke-width="3"/>
+      <path d="M316 248 Q322 214 332 214 Q342 214 348 248 Z" fill="#f59e0b" stroke="#27272a" stroke-width="3"/>
+      <line x1="162" y1="256" x2="196" y2="210" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+    `;
+  } else if (clue === "t3_english_decoy") {
+    // Feather quill pen & quotation marks (“ ”) on their sweater
+    leftArm = { elbow: [164, 224], hand: [178, 254], pose: "relaxed" };
+    rightArm = { elbow: [344, 214], hand: [324, 236], pose: "grip" };
+    outfitDetails = `
+      <text x="250" y="246" font-size="36" font-weight="900" fill="#fde047" text-anchor="middle">“ ”</text>
+    `;
+    propBehindHands = `
+      <path d="M318 258 Q340 205 362 175 Q342 178 326 205 Q316 228 318 258 Z" fill="#ffffff" stroke="#27272a" stroke-width="2.6"/>
+      <line x1="316" y1="266" x2="354" y2="184" stroke="#1d4ed8" stroke-width="3"/>
+    `;
+  } else if (clue === "t3_social_decoy") {
+    // Magnifying glass looks like science, BUT inspecting an ancient column coin & latitude/longitude lines
+    leftArm = { elbow: [156, 216], hand: [178, 238], pose: "support" };
+    rightArm = { elbow: [342, 222], hand: [298, 256], pose: "grip" };
+    propBehindHands = `
+      <circle cx="174" cy="232" r="20" fill="#facc15" stroke="#27272a" stroke-width="2.8"/>
+      <rect x="169" y="222" width="10" height="20" fill="#ca8a04"/>
+      <line x1="308" y1="242" x2="286" y2="276" stroke="#92400e" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="330" cy="214" r="30" fill="#e0f2fe" stroke="#27272a" stroke-width="5"/>
+      <ellipse cx="330" cy="214" rx="14" ry="28" fill="none" stroke="#0284c7" stroke-width="2"/>
+      <line x1="302" y1="214" x2="358" y2="214" stroke="#0284c7" stroke-width="2"/>
+    `;
+  }
+
+  // ================= TIER 4: MASTER DETECTIVE MICRO-CLUES! =================
+  else if (clue === "t4_music_micro") {
+    leftArm = { elbow: [164, 224], hand: [178, 254], pose: "relaxed" };
+    rightArm = { elbow: [344, 216], hand: [316, 242], pose: "wave" };
+    hairFront += `
+      <circle cx="288" cy="96" r="9" fill="#facc15" stroke="#27272a" stroke-width="2"/>
+      <text x="288" y="101" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">𝄞</text>
+    `;
+    propInFront = `
+      <!-- Black-and-White Piano-Key Wristband -->
+      <rect x="303" y="246" width="22" height="13" rx="3" fill="#ffffff" stroke="#27272a" stroke-width="2"/>
+      <line x1="308" y1="246" x2="308" y2="253" stroke="#0f172a" stroke-width="3"/>
+      <line x1="314" y1="246" x2="314" y2="253" stroke="#0f172a" stroke-width="3"/>
+      <line x1="320" y1="246" x2="320" y2="253" stroke="#0f172a" stroke-width="3"/>
+    `;
+  } else if (clue === "t4_science_micro") {
+    leftArm = { elbow: [164, 224], hand: [178, 254], pose: "relaxed" };
+    rightArm = { elbow: [346, 218], hand: [324, 244], pose: "grip" };
+    outfitDetails = `
+      <!-- Tiny DNA Double-Helix Badge on Pocket -->
+      <circle cx="274" cy="214" r="10" fill="#ffffff" stroke="#27272a" stroke-width="2"/>
+      <path d="M269 208 Q279 214 269 220 M279 208 Q269 214 279 220" fill="none" stroke="#0284c7" stroke-width="2"/>
+    `;
+    propBehindHands = `
+      <!-- Small U-Magnet in Hand -->
+      <path d="M318 226 L318 246 A 12 12 0 0 0 342 246 L342 226" fill="none" stroke="#ef4444" stroke-width="8"/>
+      <rect x="314" y="222" width="8" height="7" fill="#cbd5e1"/>
+      <rect x="338" y="222" width="8" height="7" fill="#cbd5e1"/>
+    `;
+  } else if (clue === "t4_social_micro") {
+    leftArm = { elbow: [164, 224], hand: [178, 254], pose: "relaxed" };
+    rightArm = { elbow: [346, 216], hand: [322, 240], pose: "grip" };
+    outfitDetails = `
+      <!-- Tiny Pyramid Lapel Pin -->
+      <circle cx="274" cy="214" r="10" fill="#fef3c7" stroke="#27272a" stroke-width="2"/>
+      <polygon points="274,207 267,219 281,219" fill="#d97706"/>
+    `;
+    propBehindHands = `
+      <!-- Mini Latitude/Longitude Globe Keychain -->
+      <line x1="322" y1="244" x2="322" y2="260" stroke="#64748b" stroke-width="2.2"/>
+      <circle cx="322" cy="270" r="11" fill="#38bdf8" stroke="#27272a" stroke-width="2"/>
+      <ellipse cx="322" cy="270" rx="5" ry="10" fill="none" stroke="#0369a1" stroke-width="1.4"/>
+      <line x1="311" y1="270" x2="333" y2="270" stroke="#0369a1" stroke-width="1.4"/>
+    `;
+  } else if (clue === "t4_math_micro") {
+    leftArm = { elbow: [164, 224], hand: [178, 254], pose: "relaxed" };
+    rightArm = { elbow: [346, 218], hand: [324, 246], pose: "support" };
+    outfitDetails = `
+      <!-- Tiny Fibonacci Golden Spiral Badge -->
+      <rect x="264" y="204" width="22" height="16" rx="3" fill="#ffffff" stroke="#27272a" stroke-width="1.8"/>
+      <path d="M274 214 A 3 3 0 0 1 278 211 A 5 5 0 0 1 270 215 A 8 8 0 0 1 282 208" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+    `;
+    propBehindHands = `
+      <!-- Miniature Tangram Triangle -->
+      <polygon points="316,246 332,222 346,246" fill="#facc15" stroke="#27272a" stroke-width="2.2"/>
+      <line x1="324" y1="234" x2="338" y2="246" stroke="#27272a" stroke-width="1.8"/>
+    `;
+  } else if (clue === "t4_chinese_micro") {
+    leftArm = { elbow: [164, 224], hand: [178, 254], pose: "relaxed" };
+    rightArm = { elbow: [346, 218], hand: [322, 242], pose: "grip" };
+    outfitDetails = `
+      <!-- Green Jade Ring Pendant -->
+      <line x1="238" y1="184" x2="250" y2="206" stroke="#fde047" stroke-width="2.2"/>
+      <line x1="262" y1="184" x2="250" y2="206" stroke="#fde047" stroke-width="2.2"/>
+      <circle cx="250" cy="212" r="8" fill="#34d399" stroke="#27272a" stroke-width="2"/>
+      <circle cx="250" cy="212" r="2.5" fill="${shirt}"/>
+    `;
+    propBehindHands = `
+      <!-- Tiny Red Chinese Knot Charm -->
+      <rect x="316" y="242" width="11" height="11" transform="rotate(45 322 248)" fill="#ef4444" stroke="#fde047" stroke-width="1.5"/>
+      <line x1="322" y1="256" x2="322" y2="269" stroke="#ef4444" stroke-width="2.8"/>
+    `;
+  } else if (clue === "t4_english_micro") {
+    leftArm = { elbow: [164, 224], hand: [178, 254], pose: "relaxed" };
+    rightArm = { elbow: [344, 216], hand: [316, 242], pose: "wave" };
+    outfitDetails = `
+      <!-- Tiny Oxford Comma Pin -->
+      <circle cx="274" cy="214" r="10" fill="#ffffff" stroke="#27272a" stroke-width="2"/>
+      <text x="274" y="218" font-size="16" font-weight="900" fill="#1d4ed8" text-anchor="middle">,</text>
+    `;
+    propInFront = `
+      <!-- Miniature Quill Charm -->
+      <path d="M312 252 Q320 236 328 228 Q322 230 316 238 Z" fill="#ffffff" stroke="#27272a" stroke-width="1.8"/>
+    `;
+  }
+
+  return `
+    <svg viewBox="0 0 500 310" width="100%" height="100%">
+      <defs>
+        <linearGradient id="shirtGrad-${id}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${shirtHighlight}"/>
+          <stop offset="55%" stop-color="${shirt}"/>
+          <stop offset="100%" stop-color="${shirtShadow}"/>
+        </linearGradient>
+        <radialGradient id="faceGrad-${id}" cx="42%" cy="38%" r="62%">
+          <stop offset="0%" stop-color="${skin}"/>
+          <stop offset="82%" stop-color="${skin}"/>
+          <stop offset="100%" stop-color="${skinShadow}"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Soft Floor Shadow -->
+      <ellipse cx="250" cy="296" rx="82" ry="9" fill="rgba(15, 23, 42, 0.14)"/>
+
+      ${bgClues}
+
+      <!-- Natural Bent Left & Right Arms (Forearms) -->
+      <path d="M196 196 Q${leftArm.elbow[0]} ${leftArm.elbow[1]} ${leftArm.hand[0]} ${leftArm.hand[1]}"
+            fill="none" stroke="#27272a" stroke-width="24" stroke-linecap="round"/>
+      <path d="M196 196 Q${leftArm.elbow[0]} ${leftArm.elbow[1]} ${leftArm.hand[0]} ${leftArm.hand[1]}"
+            fill="none" stroke="${skin}" stroke-width="18" stroke-linecap="round"/>
+
+      <path d="M304 196 Q${rightArm.elbow[0]} ${rightArm.elbow[1]} ${rightArm.hand[0]} ${rightArm.hand[1]}"
+            fill="none" stroke="#27272a" stroke-width="24" stroke-linecap="round"/>
+      <path d="M304 196 Q${rightArm.elbow[0]} ${rightArm.elbow[1]} ${rightArm.hand[0]} ${rightArm.hand[1]}"
+            fill="none" stroke="${skin}" stroke-width="18" stroke-linecap="round"/>
+
+      <!-- Natural Sloped Shoulders & Fitted Torso -->
+      <path d="M188 206 C188 186, 212 178, 250 178 C288 178, 312 186, 312 206 L306 295 L194 295 Z"
+            fill="url(#shirtGrad-${id})" stroke="#27272a" stroke-width="3.5" stroke-linejoin="round"/>
+
+      <!-- Short Sleeves with Natural Cuffs -->
+      <path d="M188 190 C174 196, 168 208, 170 218 L194 224 L198 198 Z"
+            fill="${shirt}" stroke="#27272a" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M312 190 C326 196, 332 208, 330 218 L306 224 L302 198 Z"
+            fill="${shirt}" stroke="#27272a" stroke-width="3.2" stroke-linejoin="round"/>
+
+      <!-- Subtle Fabric Fold Lines -->
+      <path d="M210 245 Q222 252 228 248" fill="none" stroke="${shirtShadow}" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+      <path d="M290 245 Q278 252 272 248" fill="none" stroke="${shirtShadow}" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+
+      <!-- Rounded Crew-Neck Collar -->
+      <path d="M226 179 Q250 196 274 179" fill="none" stroke="#27272a" stroke-width="3.2" stroke-linecap="round"/>
+
+      ${outfitDetails}
+
+      <!-- Neck with Chin Cast Shadow -->
+      <rect x="237" y="156" width="26" height="26" rx="10" fill="${skin}" stroke="#27272a" stroke-width="3.2"/>
+      <path d="M239 162 Q250 170 261 162 L261 169 Q250 176 239 169 Z" fill="${skinShadow}" opacity="0.65"/>
+
+      <!-- Expressive Head Group with Subtle Natural Tilt -->
+      <g transform="rotate(${tilt} 250 118)">
+        ${hairBack}
+
+        <!-- Ears with Inner Curve -->
+        <circle cx="195" cy="120" r="10.5" fill="${skin}" stroke="#27272a" stroke-width="3"/>
+        <path d="M196 116 Q192 120 196 124" fill="none" stroke="${skinShadow}" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="305" cy="120" r="10.5" fill="${skin}" stroke="#27272a" stroke-width="3"/>
+        <path d="M304 116 Q308 120 304 124" fill="none" stroke="${skinShadow}" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- Soft Jawline & Chin Contour -->
+        <path d="M197 112 C197 72, 303 72, 303 112 C303 146, 278 164, 250 164 C222 164, 197 146, 197 112 Z"
+              fill="url(#faceGrad-${id})" stroke="#27272a" stroke-width="3.5"/>
+
+        <!-- Subtle Nose, Freckles & Rosy Cheeks -->
+        <path d="M248 122 Q252 126 247 128" fill="none" stroke="${skinShadow}" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="215" cy="129" rx="8" ry="4.5" fill="#fda4af" opacity="0.65"/>
+        <ellipse cx="285" cy="129" rx="8" ry="4.5" fill="#fda4af" opacity="0.65"/>
+        ${frecklesSVG}
+
+        ${eyesAndBrows}
+        ${mouthSVG}
+
+        ${glasses ? `
+          <g stroke="#27272a" stroke-width="3.2" fill="rgba(255,255,255,0.22)">
+            <rect x="214" y="104" width="31" height="23" rx="8"/>
+            <rect x="255" y="104" width="31" height="23" rx="8"/>
+            <line x1="245" y1="115" x2="255" y2="115"/>
+          </g>
+        ` : ""}
+
+        ${hairFront}
+      </g>
+
+      <!-- Props & Articulated Hands -->
+      ${propBehindHands}
+      ${renderArticulatedHand(leftArm.hand[0], leftArm.hand[1], skin, skinShadow, leftArm.pose, false)}
+      ${renderArticulatedHand(rightArm.hand[0], rightArm.hand[1], skin, skinShadow, rightArm.pose, true)}
+      ${propInFront}
+    </svg>
+  `;
+}
+
+/* ==========================================================================
+   2. SOUND EFFECTS ENGINE (WEB AUDIO API)
+   ========================================================================== */
+let soundOn = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById("btn-sound").textContent = soundOn ? "🔊 SOUND ON" : "🔇 SOUND OFF";
+}
+
+function playSound(type) {
+  if (!soundOn) return;
+  ensureAudio();
+  if (!audioCtx) return;
+
+  const now = audioCtx.currentTime;
+
+  if (type === "tick") {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(750, now);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  } else if (type === "tickUrgent") {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(1050, now);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  } else if (type === "timeup") {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.linearRampToValueAtTime(180, now + 0.45);
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.5);
+  } else if (type === "select") {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  } else if (type === "revealCorrect") {
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(f, now + idx * 0.09);
+      gain.gain.setValueAtTime(0.24, now + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.09);
+      osc.stop(now + idx * 0.09 + 0.46);
+    });
+  } else if (type === "revealNone") {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.linearRampToValueAtTime(160, now + 0.35);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.38);
+  } else if (type === "fanfare") {
+    const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+    notes.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(f, now + idx * 0.12);
+      gain.gain.setValueAtTime(0.26, now + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.8);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.82);
+    });
+  }
+}
+
+/* ==========================================================================
+   3. PROGRESSIVE DIFFICULTY BUILDER & SMART DISTRACTORS
+   ========================================================================== */
+const TEAMS = [
+  { name: "🔴 TEAM RED", color: "#ef4444" },
+  { name: "🔵 TEAM BLUE", color: "#3b82f6" },
+  { name: "🟡 TEAM YELLOW", color: "#eab308" },
+  { name: "🟢 TEAM GREEN", color: "#22c55e" }
+];
+
+// Close subject pairs using exact capitalization so choices require deep deduction!
+const TRICKY_CONFUSION_PAIRS = {
+  "math": ["science", "social studies", "art"],
+  "science": ["math", "art", "PE"],
+  "social studies": ["English", "Chinese", "math"],
+  "English": ["Chinese", "social studies", "music"],
+  "Chinese": ["English", "art", "social studies"],
+  "art": ["Chinese", "science", "music"],
+  "music": ["English", "art", "PE"],
+  "PE": ["music", "science", "social studies"]
+};
+
+let scores = [0, 0, 0, 0];
+let teamPicks = [null, null, null, null];
+let sessionCharacters = [];
+let currentRoundIndex = 0;
+let currentOptionsMap = {};
+let correctLetter = "A";
+let isRevealed = false;
+let timerInterval = null;
+let timeLeft = 10;
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+(function renderStartPreviews() {
+  const strip = document.getElementById("start-preview-strip");
+  const samples = [CHARACTERS[1], CHARACTERS[6], CHARACTERS[12], CHARACTERS[18]];
+  strip.innerHTML = samples.map(c => `<div class="preview-card">${createCharacterSVG(c)}</div>`).join("");
+})();
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function buildSession(mode) {
+  const tier1 = shuffle(CHARACTERS.filter(c => c.difficulty === 1));
+  const tier2 = shuffle(CHARACTERS.filter(c => c.difficulty === 2));
+  const tier3 = shuffle(CHARACTERS.filter(c => c.difficulty === 3));
+  const tier4 = shuffle(CHARACTERS.filter(c => c.difficulty === 4));
+
+  if (mode === "12") {
+    return [
+      ...tier1.slice(0, 3),
+      ...tier2.slice(0, 3),
+      ...tier3.slice(0, 3),
+      ...tier4.slice(0, 3)
+    ];
+  } else if (mode === "16") {
+    return [
+      ...tier1.slice(0, 4),
+      ...tier2.slice(0, 4),
+      ...tier3.slice(0, 4),
+      ...tier4.slice(0, 4)
+    ];
+  } else {
+    // Hard & Master Detective Only (12 distinct characters)
+    return [
+      ...tier3.slice(0, 6),
+      ...tier4.slice(0, 6)
+    ];
+  }
+}
+
+function startGame() {
+  ensureAudio();
+  const mode = document.getElementById("round-count").value;
+  scores = [0, 0, 0, 0];
+  currentRoundIndex = 0;
+
+  sessionCharacters = buildSession(mode);
+
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`team-score-${i}`).textContent = "0";
+  }
+
+  showScreen("game-screen");
+  loadRound();
+}
+
+function loadRound() {
+  clearInterval(timerInterval);
+  isRevealed = false;
+  teamPicks = [null, null, null, null];
+  timeLeft = 10;
+
+  if (currentRoundIndex >= sessionCharacters.length) {
+    showFinalResults();
+    return;
+  }
+
+  const char = sessionCharacters[currentRoundIndex];
+
+  document.getElementById("progress-badge").textContent =
+    `Question ${currentRoundIndex + 1} / ${sessionCharacters.length}`;
+
+  const diffBadge = document.getElementById("difficulty-badge");
+  const clueTag = document.getElementById("clue-tier-tag");
+  if (char.difficulty === 1) {
+    diffBadge.className = "diff-badge easy";
+    diffBadge.textContent = "🟢 TIER 1: CHALLENGING CLUES";
+    clueTag.textContent = "🔍 No Background Hints — Inspect the Props";
+  } else if (char.difficulty === 2) {
+    diffBadge.className = "diff-badge medium";
+    diffBadge.textContent = "🟡 TIER 2: INDIRECT CLUES";
+    clueTag.textContent = "🕵️ Think About What Each Object Represents";
+  } else if (char.difficulty === 3) {
+    diffBadge.className = "diff-badge hard";
+    diffBadge.textContent = "🔴 TIER 3: MISDIRECTION & DECOYS";
+    clueTag.textContent = "⚠️ Don't Get Tricked by the Decoy!";
+  } else {
+    diffBadge.className = "diff-badge master";
+    diffBadge.textContent = "🟣 TIER 4: MASTER DETECTIVE";
+    clueTag.textContent = "🔬 Zoom In! Tiny Micro-Clues Only";
+  }
+
+  const timerEl = document.getElementById("countdown-display");
+  timerEl.textContent = "10";
+  timerEl.classList.remove("warning");
+
+  const statusEl = document.getElementById("status-message");
+  statusEl.textContent = "LOOK AT THE CLUES! CLICK 'START TIMER'";
+  statusEl.classList.remove("urgent");
+
+  document.getElementById("reveal-overlay").classList.remove("active");
+  document.getElementById("character-render").innerHTML = createCharacterSVG(char);
+
+  // Include closely related distractor subjects among the 4 options!
+  const distractors = TRICKY_CONFUSION_PAIRS[char.subject]
+    ? shuffle(TRICKY_CONFUSION_PAIRS[char.subject]).slice(0, 3)
+    : shuffle(SUBJECTS.filter(s => s !== char.subject)).slice(0, 3);
+
+  const fourSubjects = shuffle([char.subject, ...distractors]);
+  const letters = ["A", "B", "C", "D"];
+
+  currentOptionsMap = {};
+  const abcdGrid = document.getElementById("abcd-grid");
+  abcdGrid.innerHTML = "";
+
+  letters.forEach((letter, idx) => {
+    const subj = fourSubjects[idx];
+    currentOptionsMap[letter] = subj;
+    if (subj === char.subject) {
+      correctLetter = letter;
+    }
+
+    const card = document.createElement("div");
+    card.className = "abcd-card";
+    card.id = `abcd-card-${letter}`;
+    card.innerHTML = `
+      <div class="abcd-letter">${letter}</div>
+      <div class="abcd-subject">${subj}</div>
+    `;
+    abcdGrid.appendChild(card);
+  });
+
+  for (let t = 0; t < 4; t++) {
+    const btns = document.querySelectorAll(`#team-btns-${t} .pick-btn`);
+    btns.forEach(b => {
+      b.classList.remove("selected");
+      b.disabled = false;
+    });
+    const react = document.getElementById(`team-react-${t}`);
+    react.className = "team-reaction";
+    react.textContent = "Select A, B, C, or D";
+  }
+
+  document.getElementById("btn-timer").disabled = false;
+  document.getElementById("btn-reveal").disabled = false;
+}
+
+function startCountdown() {
+  if (isRevealed) return;
+  ensureAudio();
+  clearInterval(timerInterval);
+
+  timeLeft = 10;
+  const timerEl = document.getElementById("countdown-display");
+  const statusEl = document.getElementById("status-message");
+
+  timerEl.textContent = timeLeft;
+  timerEl.classList.remove("warning");
+  statusEl.textContent = "DISCUSS WITH YOUR TEAM!";
+  statusEl.classList.remove("urgent");
+  playSound("tick");
+
+  document.getElementById("btn-timer").disabled = true;
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = timeLeft;
+
+    if (timeLeft > 3) {
+      playSound("tick");
+    } else if (timeLeft > 0) {
+      timerEl.classList.add("warning");
+      statusEl.classList.add("urgent");
+      playSound("tickUrgent");
+    } else {
+      clearInterval(timerInterval);
+      timerEl.textContent = "0";
+      statusEl.textContent = "TIME'S UP! LOCK IN ANSWERS!";
+      playSound("timeup");
+      document.getElementById("btn-timer").disabled = false;
+    }
+  }, 1000);
+}
+
+function selectTeamChoice(teamIndex, letter) {
+  if (isRevealed) return;
+  playSound("select");
+
+  teamPicks[teamIndex] = letter;
+
+  const btns = document.querySelectorAll(`#team-btns-${teamIndex} .pick-btn`);
+  btns.forEach(b => {
+    if (b.textContent === letter) {
+      b.classList.add("selected");
+    } else {
+      b.classList.remove("selected");
+    }
+  });
+
+  const react = document.getElementById(`team-react-${teamIndex}`);
+  react.className = "team-reaction";
+  react.textContent = `Locked in: ${letter} (${currentOptionsMap[letter]})`;
+}
+
+function revealAnswers() {
+  if (isRevealed) return;
+  isRevealed = true;
+  clearInterval(timerInterval);
+
+  document.getElementById("btn-timer").disabled = true;
+  document.getElementById("btn-reveal").disabled = true;
+
+  const char = sessionCharacters[currentRoundIndex];
+  const correctSubject = currentOptionsMap[correctLetter];
+  document.getElementById("status-message").textContent =
+    `ANSWER: ${correctLetter} — ${correctSubject}!`;
+  document.getElementById("status-message").classList.remove("urgent");
+
+  ["A", "B", "C", "D"].forEach(letter => {
+    const card = document.getElementById(`abcd-card-${letter}`);
+    if (letter === correctLetter) {
+      card.classList.add("is-correct");
+    } else {
+      card.classList.add("is-wrong");
+    }
+  });
+
+  let anyTeamCorrect = false;
+
+  for (let t = 0; t < 4; t++) {
+    document.querySelectorAll(`#team-btns-${t} .pick-btn`).forEach(b => (b.disabled = true));
+
+    const pick = teamPicks[t];
+    const reactEl = document.getElementById(`team-react-${t}`);
+    const scoreEl = document.getElementById(`team-score-${t}`);
+
+    if (pick === correctLetter) {
+      anyTeamCorrect = true;
+      scores[t] += 1;
+      scoreEl.textContent = scores[t];
+      scoreEl.classList.remove("score-bump");
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add("score-bump");
+
+      reactEl.className = "team-reaction correct";
+      reactEl.textContent = `✅ +1 POINT! (${pick})`;
+    } else if (pick === null) {
+      reactEl.className = "team-reaction no-pick";
+      reactEl.textContent = `⏳ No answer selected (0 pts)`;
+    } else {
+      const funny = FUNNY_WRONG_REACTIONS[Math.floor(Math.random() * FUNNY_WRONG_REACTIONS.length)];
+      reactEl.className = "team-reaction wrong";
+      reactEl.textContent = `${funny} (${pick})`;
+    }
+  }
+
+  const overlay = document.getElementById("reveal-overlay");
+  const heartBox = document.getElementById("heart-sparkles-container");
+  document.getElementById("revealed-subject-text").textContent =
+    `${correctLetter}: ${correctSubject}!`;
+  document.getElementById("clue-explanation-text").textContent = char.clueHint;
+
+  heartBox.innerHTML = `
+    <div class="heart-pop-icon">❤️</div>
+    <div class="sparkle-item" style="--dx:-115px; --dy:-75px;">✨</div>
+    <div class="sparkle-item" style="--dx:115px; --dy:-75px;">⭐</div>
+    <div class="sparkle-item" style="--dx:-100px; --dy:75px;">💖</div>
+    <div class="sparkle-item" style="--dx:105px; --dy:75px;">✨</div>
+  `;
+  overlay.classList.add("active");
+
+  if (anyTeamCorrect) {
+    playSound("revealCorrect");
+    burstConfetti(90, 0.55);
+  } else {
+    playSound("revealNone");
+  }
+}
+
+function nextQuestion() {
+  currentRoundIndex++;
+  loadRound();
+}
+
+function resetGame() {
+  clearInterval(timerInterval);
+  stopConfetti();
+  scores = [0, 0, 0, 0];
+  teamPicks = [null, null, null, null];
+  currentRoundIndex = 0;
+  isRevealed = false;
+  showScreen("start-screen");
+}
+
+/* ==========================================================================
+   4. FINAL ROUND & PODIUM CELEBRATION
+   ========================================================================== */
+function showFinalResults() {
+  showScreen("final-screen");
+  playSound("fanfare");
+  burstConfetti(220, 0.45);
+
+  const ranked = TEAMS.map((t, idx) => ({
+    name: t.name,
+    color: t.color,
+    score: scores[idx]
+  })).sort((a, b) => b.score - a.score);
+
+  const topScore = ranked[0].score;
+  const winners = ranked.filter(t => t.score === topScore);
+
+  const winnerTitle = document.getElementById("final-winner-text");
+  if (winners.length > 1) {
+    const names = winners.map(w => w.name).join(" & ");
+    winnerTitle.textContent = `🤝 TIE GAME! ${names}!`;
+  } else {
+    winnerTitle.textContent = `🎉 ${winners[0].name} WINS! 🎉`;
+  }
+
+  const medals = ["🥇", "🥈", "🥉", "🎖️"];
+  const board = document.getElementById("final-scoreboard");
+  board.innerHTML = ranked
+    .map((team, idx) => `
+      <div class="final-team-card ${team.score === topScore ? "winner-card" : ""}">
+        <span>${medals[idx]} ${team.name}</span>
+        <span style="color:#fde047;">${team.score} ${team.score === 1 ? "PT" : "PTS"}</span>
+      </div>
+    `)
+    .join("");
+}
+
+/* ==========================================================================
+   5. CONFETTI & HEARTS CELEBRATION CANVAS
+   ========================================================================== */
+const canvas = document.getElementById("confetti-canvas");
+const ctx = canvas.getContext("2d");
+let particles = [];
+let animFrameId = null;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function burstConfetti(count, yRatio) {
+  const colors = ["#ef4444", "#3b82f6", "#eab308", "#22c55e", "#ec4899", "#fde047"];
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: canvas.height * yRatio - Math.random() * 80,
+      vx: (Math.random() - 0.5) * 16,
+      vy: -Math.random() * 15 - 4,
+      size: Math.random() * 10 + 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      isHeart: Math.random() < 0.25,
+      rot: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 12,
+      gravity: 0.35
+    });
+  }
+  if (!animFrameId) animateParticles();
+}
+
+function stopConfetti() {
+  particles = [];
+  if (animFrameId) {
+    cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+  }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += p.gravity;
+    p.rot += p.rotSpeed;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate((p.rot * Math.PI) / 180);
+
+    if (p.isHeart) {
+      ctx.font = `${p.size * 2}px sans-serif`;
+      ctx.fillText("❤️", -p.size, p.size / 2);
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+    }
+
+    ctx.restore();
+
+    if (p.y > canvas.height + 30) {
+      particles.splice(i, 1);
+    }
+  }
+
+  if (particles.length > 0) {
+    animFrameId = requestAnimationFrame(animateParticles);
+  } else {
+    animFrameId = null;
+  }
+}
+</script>
+</body>
+</html>
